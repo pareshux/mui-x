@@ -37,10 +37,6 @@ const currentDirectory = url.fileURLToPath(new URL('.', import.meta.url));
 const require = createRequire(import.meta.url);
 
 const WORKSPACE_ROOT = path.resolve(currentDirectory, '../');
-const MONOREPO_PATH = path.resolve(WORKSPACE_ROOT, './node_modules/@mui/monorepo');
-const MONOREPO_ALIASES = {
-  '@mui/internal-core-docs': path.resolve(MONOREPO_PATH, './packages-internal/core-docs/src'),
-};
 
 function loadPkg(pkgPath: string): { version: string } {
   const pkgContent = fs.readFileSync(path.resolve(WORKSPACE_ROOT, pkgPath, 'package.json'), 'utf8');
@@ -123,7 +119,6 @@ export default withDeploymentConfig({
         ...config.resolve,
         alias: {
           ...config.resolve.alias,
-          ...MONOREPO_ALIASES,
           '@mui/x-license': path.resolve(currentDirectory, '../packages/x-license/src'),
           '@mui/x-chat-headless': path.resolve(currentDirectory, '../packages/x-chat-headless/src'),
           '@mui/x-chat': path.resolve(currentDirectory, '../packages/x-chat/src'),

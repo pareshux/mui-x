@@ -75,6 +75,7 @@
     "@mui/internal-babel-plugin-minify-errors": "2.0.8-canary.25",
     "@mui/internal-bundle-size-checker": "1.0.9-canary.71",
     "@mui/internal-api-docs-builder": "https://pkg.pr.new/mui/material-ui/@mui/internal-api-docs-builder@bcd71df",
+    "@mui/internal-core-docs": "https://pkg.pr.new/mui/material-ui/@mui/internal-core-docs@bcd71df",
     "@mui/internal-code-infra": "0.0.4-canary.19",
     "@mui/internal-markdown": "3.0.6",
     "@mui/internal-netlify-cache": "0.0.3-canary.4",
