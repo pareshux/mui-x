@@ -28,6 +28,8 @@ export interface EventDialogLocaleText {
   recurrenceEndsTimesLabel: string;
   recurrenceEveryLabel: string;
   recurrenceRepeatLabel: string;
+  recurrenceRepeatEveryLabel: string;
+  recurrenceRepeatOnLabel: string;
   recurrenceTabLabel: string;
   recurrenceMainSelectCustomLabel: string;
   recurrenceWeeklyFrequencyLabel: string;

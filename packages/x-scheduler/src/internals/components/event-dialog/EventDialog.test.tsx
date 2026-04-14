@@ -955,7 +955,7 @@ describe('<EventDialogContent open />', () => {
           expect(screen.getByRole('combobox', { name: /recurrence/i })).to.not.equal(null);
 
           // MUI FormControl with disabled disables the child inputs
-          const repeatFieldset = screen.getByRole('group', { name: /repeat/i });
+          const repeatFieldset = screen.getByRole('group', { name: /repeat every/i });
           const intervalInput = within(repeatFieldset).getByRole('spinbutton');
           expect(intervalInput).to.have.attribute('disabled');
           const freqCombobox = within(repeatFieldset).getByRole('combobox');
@@ -978,7 +978,7 @@ describe('<EventDialogContent open />', () => {
           await user.click(await screen.findByRole('option', { name: /repeats daily/i }));
 
           // MUI FormControl with disabled disables the child inputs
-          const repeatFieldset = screen.getByRole('group', { name: /repeat/i });
+          const repeatFieldset = screen.getByRole('group', { name: /repeat every/i });
           const intervalInput = within(repeatFieldset).getByRole('spinbutton');
           expect(intervalInput).to.have.attribute('disabled');
           const freqCombobox = within(repeatFieldset).getByRole('combobox');
@@ -1001,11 +1001,65 @@ describe('<EventDialogContent open />', () => {
           await user.click(await screen.findByRole('option', { name: /custom repeat rule/i }));
 
           // MUI FormControl without disabled renders enabled child inputs
-          const repeatFieldset = screen.getByRole('group', { name: /repeat/i });
+          const repeatFieldset = screen.getByRole('group', { name: /repeat every/i });
           const intervalInput = within(repeatFieldset).getByRole('spinbutton');
           expect(intervalInput).not.to.have.attribute('disabled');
           const freqCombobox = within(repeatFieldset).getByRole('combobox');
           expect(freqCombobox).not.to.have.attribute('aria-disabled');
+        });
+
+        it('should expose "Repeat every" and "Repeat on" as separate accessible groups', async () => {
+          const { user } = render(
+            <EventCalendarProvider
+              events={[DEFAULT_EVENT]}
+              resources={resources}
+              storeClass={PremiumTestStore}
+            >
+              <EventDialogContent open {...defaultProps} />
+            </EventCalendarProvider>,
+          );
+
+          await user.click(screen.getByRole('tab', { name: /recurrence/i }));
+          await user.click(screen.getByRole('combobox', { name: /recurrence/i }));
+          await user.click(await screen.findByRole('option', { name: /custom repeat rule/i }));
+
+          expect(screen.getByRole('group', { name: /repeat every/i })).to.not.equal(null);
+          expect(screen.getByRole('group', { name: /repeat on/i })).to.not.equal(null);
+        });
+
+        it('should give the "After" count input and "Until" date input accessible names', async () => {
+          const { user } = render(
+            <EventCalendarProvider
+              events={[DEFAULT_EVENT]}
+              resources={resources}
+              storeClass={PremiumTestStore}
+            >
+              <EventDialogContent open {...defaultProps} />
+            </EventCalendarProvider>,
+          );
+
+          await user.click(screen.getByRole('tab', { name: /recurrence/i }));
+          await user.click(screen.getByRole('combobox', { name: /recurrence/i }));
+          await user.click(await screen.findByRole('option', { name: /custom repeat rule/i }));
+
+          const endsFieldset = screen.getByRole('group', { name: /ends/i });
+          const countInput = within(endsFieldset).getByRole('spinbutton', { name: /after/i });
+          expect(countInput).to.not.equal(null);
+          const describedById = countInput.getAttribute('aria-describedby');
+          expect(describedById).to.not.equal(null);
+          expect(endsFieldset.querySelector(`[id="${describedById}"]`)?.textContent).to.equal(
+            'times',
+          );
+
+          const untilDate = endsFieldset.querySelector(
+            'input[type="date"]',
+          ) as HTMLInputElement | null;
+          expect(untilDate).to.not.equal(null);
+          const untilLabelledBy = untilDate!.getAttribute('aria-labelledby');
+          expect(untilLabelledBy).to.not.equal(null);
+          expect(endsFieldset.querySelector(`[id="${untilLabelledBy}"]`)?.textContent).to.equal(
+            'Until',
+          );
         });
 
         it('should submit custom recurrence with Ends: after', async () => {
@@ -1027,7 +1081,7 @@ describe('<EventDialogContent open />', () => {
           await user.click(await screen.findByRole('option', { name: /custom/i }));
 
           // Every: set interval = 2
-          const repeatGroup = screen.getByRole('group', { name: /repeat/i });
+          const repeatGroup = screen.getByRole('group', { name: /repeat every/i });
           const intervalInput = within(repeatGroup).getByRole('spinbutton');
           await user.click(intervalInput);
           await user.keyboard('{Control>}a{/Control}2');
@@ -1081,7 +1135,7 @@ describe('<EventDialogContent open />', () => {
           await user.click(await screen.findByRole('option', { name: /custom/i }));
 
           // Every: set interval = 2, frequency = months
-          const repeatGroup = screen.getByRole('group', { name: /repeat/i });
+          const repeatGroup = screen.getByRole('group', { name: /repeat every/i });
           const intervalInput = within(repeatGroup).getByRole('spinbutton');
           await user.click(intervalInput);
           await user.keyboard('{Control>}a{/Control}2');
@@ -1131,7 +1185,7 @@ describe('<EventDialogContent open />', () => {
           await user.click(await screen.findByRole('option', { name: /custom/i }));
 
           // Every: set interval = 3, frequency = years
-          const repeatGroup = screen.getByRole('group', { name: /repeat/i });
+          const repeatGroup = screen.getByRole('group', { name: /repeat every/i });
           const intervalInput = within(repeatGroup).getByRole('spinbutton');
           await user.click(intervalInput);
           await user.keyboard('{Control>}a{/Control}3');
@@ -1178,7 +1232,7 @@ describe('<EventDialogContent open />', () => {
           await user.click(screen.getByRole('combobox', { name: /recurrence/i }));
           await user.click(await screen.findByRole('option', { name: /custom/i }));
 
-          const repeatGroup = screen.getByRole('group', { name: /repeat/i });
+          const repeatGroup = screen.getByRole('group', { name: /repeat every/i });
           const freqCombo = within(repeatGroup).getByRole('combobox');
           await user.click(freqCombo);
           await user.click(await screen.findByRole('option', { name: /weeks/i }));
@@ -1218,7 +1272,7 @@ describe('<EventDialogContent open />', () => {
           await user.click(screen.getByRole('combobox', { name: /recurrence/i }));
           await user.click(await screen.findByRole('option', { name: /custom/i }));
 
-          const repeatGroup = screen.getByRole('group', { name: /repeat/i });
+          const repeatGroup = screen.getByRole('group', { name: /repeat every/i });
           const freqCombo = within(repeatGroup).getByRole('combobox');
           await user.click(freqCombo);
           await user.click(await screen.findByRole('option', { name: /months/i }));
@@ -1259,7 +1313,7 @@ describe('<EventDialogContent open />', () => {
           await user.click(screen.getByRole('combobox', { name: /recurrence/i }));
           await user.click(await screen.findByRole('option', { name: /custom/i }));
 
-          const repeatGroup = screen.getByRole('group', { name: /repeat/i });
+          const repeatGroup = screen.getByRole('group', { name: /repeat every/i });
           const freqCombo = within(repeatGroup).getByRole('combobox');
           await user.click(freqCombo);
           await user.click(await screen.findByRole('option', { name: /months/i }));
