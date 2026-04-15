@@ -36,6 +36,8 @@ const ptPTDialog: Partial<EventDialogLocaleText> = {
   recurrenceEndsTimesLabel: 'vezes',
   recurrenceEveryLabel: 'A cada',
   recurrenceRepeatLabel: 'Repetir',
+  // recurrenceRepeatEveryLabel: 'Repeat every',
+  // recurrenceRepeatOnLabel: 'Repeat on',
   recurrenceTabLabel: 'Recorrência',
   recurrenceMainSelectCustomLabel: 'Recorrência',
   recurrenceWeeklyFrequencyLabel: 'semanas',

@@ -36,6 +36,8 @@ const roRODialog: Partial<EventDialogLocaleText> = {
   recurrenceEndsTimesLabel: 'ori',
   recurrenceEveryLabel: 'La fiecare',
   recurrenceRepeatLabel: 'Repetă',
+  // recurrenceRepeatEveryLabel: 'Repeat every',
+  // recurrenceRepeatOnLabel: 'Repeat on',
   recurrenceTabLabel: 'Recurență',
   recurrenceMainSelectCustomLabel: 'Recurență',
   recurrenceWeeklyFrequencyLabel: 'săptămâni',

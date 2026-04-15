@@ -36,6 +36,8 @@ const esESDialog: Partial<EventDialogLocaleText> = {
   recurrenceEndsTimesLabel: 'veces',
   recurrenceEveryLabel: 'Cada',
   recurrenceRepeatLabel: 'Repetir',
+  // recurrenceRepeatEveryLabel: 'Repeat every',
+  // recurrenceRepeatOnLabel: 'Repeat on',
   recurrenceTabLabel: 'Recurrencia',
   recurrenceMainSelectCustomLabel: 'Recurrencia',
   recurrenceWeeklyFrequencyLabel: 'semanas',
