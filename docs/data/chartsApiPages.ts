@@ -122,8 +122,20 @@ const chartsApiPages: MuiPage[] = [
     title: 'ChartsRadialDataProvider',
   },
   {
+    pathname: '/x/api/charts/charts-radial-grid',
+    title: 'ChartsRadialGrid',
+  },
+  {
+    pathname: '/x/api/charts/charts-radius-axis',
+    title: 'ChartsRadiusAxis',
+  },
+  {
     pathname: '/x/api/charts/charts-reference-line',
     title: 'ChartsReferenceLine',
+  },
+  {
+    pathname: '/x/api/charts/charts-rotation-axis',
+    title: 'ChartsRotationAxis',
   },
   {
     pathname: '/x/api/charts/charts-surface',
