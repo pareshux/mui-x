@@ -1,6 +1,6 @@
 import * as React from 'react';
 import { spy } from 'sinon';
-import { screen, fireEvent, createDescribe } from '@mui/internal-test-utils';
+import { screen, createDescribe } from '@mui/internal-test-utils';
 import SvgIcon, { SvgIconProps } from '@mui/material/SvgIcon';
 import { DescribePickerOptions } from './describePicker.types';
 
@@ -49,55 +49,59 @@ function innerDescribePicker(ElementToTest: React.ElementType, options: Describe
   });
 
   describe('Component slot: DesktopPaper', () => {
-    it.skipIf(hasNoView || variant !== 'desktop')('should forward onClick and onTouchStart', () => {
-      const handleClick = spy();
-      const handleTouchStart = spy();
-      render(
-        <ElementToTest
-          {...propsToOpen}
-          slotProps={{
-            desktopPaper: {
-              onClick: handleClick,
-              onTouchStart: handleTouchStart,
-              'data-testid': 'paper',
-            },
-          }}
-        />,
-      );
-      const paper = screen.getByTestId('paper');
+    it.skipIf(hasNoView || variant !== 'desktop')(
+      'should forward onClick and onPointerDown',
+      async () => {
+        const handleClick = spy();
+        const handlePointerDown = spy();
+        const { user } = render(
+          <ElementToTest
+            {...propsToOpen}
+            slotProps={{
+              desktopPaper: {
+                onClick: handleClick,
+                onPointerDown: handlePointerDown,
+                'data-testid': 'paper',
+              },
+            }}
+          />,
+        );
+        const paper = screen.getByTestId('paper');
 
-      fireEvent.click(paper);
-      fireEvent.touchStart(paper);
-
-      expect(handleClick.callCount).to.equal(1);
-      expect(handleTouchStart.callCount).to.equal(1);
-    });
+        // `userEvent.click` triggers pointer events under the hood
+        await user.click(paper);
+        expect(handleClick.callCount).to.equal(1);
+        expect(handlePointerDown.callCount).to.equal(1);
+      },
+    );
   });
 
   describe('Component slot: Popper', () => {
-    it.skipIf(hasNoView || variant !== 'desktop')('should forward onClick and onTouchStart', () => {
-      const handleClick = spy();
-      const handleTouchStart = spy();
-      render(
-        <ElementToTest
-          {...propsToOpen}
-          slotProps={{
-            popper: {
-              onClick: handleClick,
-              onTouchStart: handleTouchStart,
-              'data-testid': 'popper',
-            },
-          }}
-        />,
-      );
-      const popper = screen.getByTestId('popper');
+    it.skipIf(hasNoView || variant !== 'desktop')(
+      'should forward onClick and onPointerDown',
+      async () => {
+        const handleClick = spy();
+        const handlePointerDown = spy();
+        const { user } = render(
+          <ElementToTest
+            {...propsToOpen}
+            slotProps={{
+              popper: {
+                onClick: handleClick,
+                onPointerDown: handlePointerDown,
+                'data-testid': 'popper',
+              },
+            }}
+          />,
+        );
+        const popper = screen.getByTestId('popper');
 
-      fireEvent.click(popper);
-      fireEvent.touchStart(popper);
-
-      expect(handleClick.callCount).to.equal(1);
-      expect(handleTouchStart.callCount).to.equal(1);
-    });
+        // `userEvent.click` triggers pointer events under the hood
+        await user.click(popper);
+        expect(handleClick.callCount).to.equal(1);
+        expect(handlePointerDown.callCount).to.equal(1);
+      },
+    );
   });
 
   describe('Component slot: Toolbar', () => {
