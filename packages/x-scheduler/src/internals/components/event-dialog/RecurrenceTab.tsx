@@ -11,10 +11,8 @@ import Radio from '@mui/material/Radio';
 import RadioGroup from '@mui/material/RadioGroup';
 import FormControlLabel, { formControlLabelClasses } from '@mui/material/FormControlLabel';
 import FormControl from '@mui/material/FormControl';
-import FormLabel from '@mui/material/FormLabel';
 import ToggleButton from '@mui/material/ToggleButton';
 import ToggleButtonGroup, { toggleButtonGroupClasses } from '@mui/material/ToggleButtonGroup';
-import Typography from '@mui/material/Typography';
 import {
   RecurringEventFrequency,
   RecurringEventPresetKey,
@@ -33,10 +31,13 @@ import { ControlledValue, EndsSelection, getEndsSelectionFromRRule } from './uti
 import { formatDayOfMonthAndMonthFullLetter } from '../../utils/date-utils';
 import { EventDialogTabPanel, EventDialogTabContent } from './EventDialogTabPanel';
 
-const SectionHeaderTitle = styled(Typography, {
+const SectionHeaderTitle = styled('legend', {
   name: 'MuiEventDialog',
   slot: 'SectionHeaderTitle',
 })(({ theme }) => ({
+  ...theme.typography.subtitle2,
+  padding: 0,
+  marginBottom: theme.spacing(1),
   textTransform: 'uppercase',
   color: (theme.vars || theme).palette.text.secondary,
 }));
@@ -65,14 +66,6 @@ const RadioButtonLabel = styled(FormControlLabel, {
   },
 }));
 
-const RepeatSectionLabel = styled(FormLabel, {
-  name: 'MuiEventDialog',
-  slot: 'RepeatSectionLabel',
-})(({ theme }) => ({
-  color: (theme.vars || theme).palette.text.primary,
-  minWidth: 60,
-}));
-
 const EndsRadioGroup = styled(RadioGroup, {
   name: 'MuiEventDialog',
   slot: 'EndsRadioGroup',
@@ -89,6 +82,7 @@ const RepeatSectionFieldset = styled('fieldset', {
   border: 0,
   margin: 0,
   padding: 0,
+  minInlineSize: 'min-content',
 });
 
 const RepeatSectionContent = styled('div', {
@@ -178,6 +172,10 @@ export function RecurrenceTab(props: RecurrenceTabProps) {
   const adapter = useAdapterContext();
   const { schedulerId, classes, localeText } = useEventDialogStyledContext();
   const store = useSchedulerStoreContext();
+  const idPrefix = React.useId();
+  const endsAfterLabelId = `${idPrefix}-ends-after-label`;
+  const endsAfterDescriptionId = `${idPrefix}-ends-after-description`;
+  const endsUntilLabelId = `${idPrefix}-ends-until-label`;
 
   // Selector hooks
   const isPropertyReadOnly = useStore(
@@ -448,18 +446,12 @@ export function RecurrenceTab(props: RecurrenceTabProps) {
           </Select>
         </FormControl>
 
-        <RepeatSectionFieldset
-          aria-label={localeText.recurrenceRepeatLabel}
-          className={classes.eventDialogRepeatSectionFieldset}
-        >
-          <SectionHeaderTitle variant="subtitle2" className={classes.eventDialogSectionHeaderTitle}>
-            {localeText.recurrenceRepeatLabel}
+        <RepeatSectionFieldset className={classes.eventDialogRepeatSectionFieldset}>
+          <SectionHeaderTitle className={classes.eventDialogSectionHeaderTitle}>
+            {localeText.recurrenceRepeatEveryLabel}
           </SectionHeaderTitle>
           <RepeatSectionContent className={classes.eventDialogRepeatSectionContent}>
             <InlineRow className={classes.eventDialogInlineRow}>
-              <RepeatSectionLabel className={classes.eventDialogRepeatSectionLabel}>
-                {localeText.recurrenceEveryLabel}
-              </RepeatSectionLabel>
               <SmallNumberField
                 className={classes.eventDialogSmallNumberField}
                 type="number"
@@ -486,70 +478,72 @@ export function RecurrenceTab(props: RecurrenceTabProps) {
                 ))}
               </FrequencySelect>
             </InlineRow>
-
-            {controlled.rruleDraft.freq === 'WEEKLY' && (
-              <InlineRow className={classes.eventDialogInlineRow}>
-                <RepeatSectionLabel className={classes.eventDialogRepeatSectionLabel}>
-                  {localeText.recurrenceWeeklyMonthlySpecificInputsLabel}
-                </RepeatSectionLabel>
-                <RecurrenceSelectorContainer
-                  className={classes.eventDialogRecurrenceSelectorContainer}
-                  role="group"
-                  aria-label={localeText.recurrenceWeeklyMonthlySpecificInputsLabel}
-                  data-disabled={customDisabled || undefined}
-                >
-                  {weeklyDayItems.map(({ value: dayValue, ariaLabel, label }) => (
-                    <WeekDaySelectorCheckbox
-                      key={dayValue}
-                      className={classes.eventDialogWeekDaySelectorCheckbox}
-                      icon={<span>{label}</span>}
-                      checkedIcon={<span>{label}</span>}
-                      checked={controlled.rruleDraft.byDay?.includes(dayValue) ?? false}
-                      disabled={customDisabled}
-                      onChange={() => handleChangeWeeklyDays(dayValue)}
-                      slotProps={{ input: { 'aria-label': ariaLabel } }}
-                    />
-                  ))}
-                </RecurrenceSelectorContainer>
-              </InlineRow>
-            )}
-
-            {controlled.rruleDraft.freq === 'MONTHLY' && (
-              <InlineRow className={classes.eventDialogInlineRow}>
-                <RepeatSectionLabel className={classes.eventDialogRepeatSectionLabel}>
-                  {localeText.recurrenceWeeklyMonthlySpecificInputsLabel}
-                </RepeatSectionLabel>
-                <RecurrenceSelectorContainer
-                  className={classes.eventDialogRecurrenceSelectorContainer}
-                  data-disabled={customDisabled || undefined}
-                >
-                  <RecurrenceSelectorToggleGroup
-                    className={classes.eventDialogRecurrenceSelectorToggleGroup}
-                    size="small"
-                    value={monthlyMode}
-                    exclusive
-                    onChange={(_, newValue) => {
-                      if (newValue) {
-                        handleChangeMonthlyGroup([newValue]);
-                      }
-                    }}
-                    disabled={customDisabled}
-                    aria-label={localeText.recurrenceWeeklyMonthlySpecificInputsLabel}
-                  >
-                    {monthlyItems.map(({ value: monthlyValue, ariaLabel, label }) => (
-                      <ToggleButton key={monthlyValue} aria-label={ariaLabel} value={monthlyValue}>
-                        {label}
-                      </ToggleButton>
-                    ))}
-                  </RecurrenceSelectorToggleGroup>
-                </RecurrenceSelectorContainer>
-              </InlineRow>
-            )}
           </RepeatSectionContent>
         </RepeatSectionFieldset>
 
-        <FormControl component="fieldset" aria-label={localeText.recurrenceEndsLabel}>
-          <SectionHeaderTitle variant="subtitle2" className={classes.eventDialogSectionHeaderTitle}>
+        {controlled.rruleDraft.freq === 'WEEKLY' && (
+          <RepeatSectionFieldset className={classes.eventDialogRepeatSectionFieldset}>
+            <SectionHeaderTitle className={classes.eventDialogSectionHeaderTitle}>
+              {localeText.recurrenceRepeatOnLabel}
+            </SectionHeaderTitle>
+            <RepeatSectionContent className={classes.eventDialogRepeatSectionContent}>
+              <RecurrenceSelectorContainer
+                className={classes.eventDialogRecurrenceSelectorContainer}
+                data-disabled={customDisabled || undefined}
+              >
+                {weeklyDayItems.map(({ value: dayValue, ariaLabel, label }) => (
+                  <WeekDaySelectorCheckbox
+                    key={dayValue}
+                    className={classes.eventDialogWeekDaySelectorCheckbox}
+                    icon={<span>{label}</span>}
+                    checkedIcon={<span>{label}</span>}
+                    checked={controlled.rruleDraft.byDay?.includes(dayValue) ?? false}
+                    disabled={customDisabled}
+                    onChange={() => handleChangeWeeklyDays(dayValue)}
+                    slotProps={{ input: { 'aria-label': ariaLabel } }}
+                  />
+                ))}
+              </RecurrenceSelectorContainer>
+            </RepeatSectionContent>
+          </RepeatSectionFieldset>
+        )}
+
+        {controlled.rruleDraft.freq === 'MONTHLY' && (
+          <RepeatSectionFieldset className={classes.eventDialogRepeatSectionFieldset}>
+            <SectionHeaderTitle className={classes.eventDialogSectionHeaderTitle}>
+              {localeText.recurrenceRepeatOnLabel}
+            </SectionHeaderTitle>
+            <RepeatSectionContent className={classes.eventDialogRepeatSectionContent}>
+              <RecurrenceSelectorContainer
+                className={classes.eventDialogRecurrenceSelectorContainer}
+                data-disabled={customDisabled || undefined}
+              >
+                <RecurrenceSelectorToggleGroup
+                  className={classes.eventDialogRecurrenceSelectorToggleGroup}
+                  size="small"
+                  value={monthlyMode}
+                  exclusive
+                  onChange={(_, newValue) => {
+                    if (newValue) {
+                      handleChangeMonthlyGroup([newValue]);
+                    }
+                  }}
+                  disabled={customDisabled}
+                  aria-label={localeText.recurrenceRepeatOnLabel}
+                >
+                  {monthlyItems.map(({ value: monthlyValue, ariaLabel, label }) => (
+                    <ToggleButton key={monthlyValue} aria-label={ariaLabel} value={monthlyValue}>
+                      {label}
+                    </ToggleButton>
+                  ))}
+                </RecurrenceSelectorToggleGroup>
+              </RecurrenceSelectorContainer>
+            </RepeatSectionContent>
+          </RepeatSectionFieldset>
+        )}
+
+        <FormControl component="fieldset">
+          <SectionHeaderTitle className={classes.eventDialogSectionHeaderTitle}>
             {localeText.recurrenceEndsLabel}
           </SectionHeaderTitle>
           <EndsRadioGroup
@@ -568,18 +562,24 @@ export function RecurrenceTab(props: RecurrenceTabProps) {
                 className={classes.eventDialogRadioButtonLabel}
                 value="after"
                 control={<Radio size="small" disabled={customDisabled} />}
-                label={localeText.recurrenceEndsAfterLabel}
+                label={<span id={endsAfterLabelId}>{localeText.recurrenceEndsAfterLabel}</span>}
               />
               <SmallNumberField
                 className={classes.eventDialogSmallNumberField}
                 type="number"
-                slotProps={{ htmlInput: { min: 1 } }}
+                slotProps={{
+                  htmlInput: {
+                    min: 1,
+                    'aria-labelledby': endsAfterLabelId,
+                    'aria-describedby': endsAfterDescriptionId,
+                  },
+                }}
                 value={customEndsValue === 'after' ? (controlled.rruleDraft.count ?? 1) : 1}
                 onChange={handleChangeCount}
                 disabled={customDisabled || customEndsValue !== 'after'}
                 size="small"
               />
-              {localeText.recurrenceEndsTimesLabel}
+              <span id={endsAfterDescriptionId}>{localeText.recurrenceEndsTimesLabel}</span>
             </InlineRow>
             <InlineRow
               className={classes.eventDialogInlineRow}
@@ -593,7 +593,7 @@ export function RecurrenceTab(props: RecurrenceTabProps) {
                 className={classes.eventDialogRadioButtonLabel}
                 value="until"
                 control={<Radio size="small" disabled={customDisabled} />}
-                label={localeText.recurrenceEndsUntilLabel}
+                label={<span id={endsUntilLabelId}>{localeText.recurrenceEndsUntilLabel}</span>}
               />
               <TextField
                 type="date"
@@ -606,7 +606,10 @@ export function RecurrenceTab(props: RecurrenceTabProps) {
                 onChange={handleChangeUntil}
                 disabled={customDisabled || customEndsValue !== 'until'}
                 size="small"
-                slotProps={{ inputLabel: { shrink: true } }}
+                slotProps={{
+                  inputLabel: { shrink: true },
+                  htmlInput: { 'aria-labelledby': endsUntilLabelId },
+                }}
               />
             </InlineRow>
           </EndsRadioGroup>

@@ -36,6 +36,8 @@ const zhTWDialog: Partial<EventDialogLocaleText> = {
   // recurrenceEndsTimesLabel: 'times',
   // recurrenceEveryLabel: 'Every',
   // recurrenceRepeatLabel: 'Repeat',
+  // recurrenceRepeatEveryLabel: 'Repeat every',
+  // recurrenceRepeatOnLabel: 'Repeat on',
   // recurrenceTabLabel: 'Recurrence',
   // recurrenceMainSelectCustomLabel: 'Recurrence',
   // recurrenceWeeklyFrequencyLabel: 'weeks',

@@ -36,6 +36,8 @@ const frFRDialog: Partial<EventDialogLocaleText> = {
   recurrenceEndsTimesLabel: 'fois',
   recurrenceEveryLabel: 'Chaque',
   recurrenceRepeatLabel: 'Répéter',
+  // recurrenceRepeatEveryLabel: 'Repeat every',
+  // recurrenceRepeatOnLabel: 'Repeat on',
   recurrenceTabLabel: 'Récurrence',
   recurrenceMainSelectCustomLabel: 'Récurrence',
   recurrenceWeeklyFrequencyLabel: 'semaines',

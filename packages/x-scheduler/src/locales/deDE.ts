@@ -36,6 +36,8 @@ const deDEDialog: Partial<EventDialogLocaleText> = {
   recurrenceEndsTimesLabel: 'Mal',
   recurrenceEveryLabel: 'Jede',
   recurrenceRepeatLabel: 'Wiederholen',
+  // recurrenceRepeatEveryLabel: 'Repeat every',
+  // recurrenceRepeatOnLabel: 'Repeat on',
   recurrenceTabLabel: 'Wiederholung',
   recurrenceMainSelectCustomLabel: 'Wiederholung',
   recurrenceWeeklyFrequencyLabel: 'Wochen',
