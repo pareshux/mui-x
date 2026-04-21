@@ -23,6 +23,7 @@ import {
   useChartProZoom,
   type UseChartProZoomSignature,
 } from '@mui/x-charts-pro/plugins';
+import { useChartWebGL, type UseChartWebGLSignature } from '../internals/plugins/useChartWebGL';
 
 export type HeatmapPremiumPluginSignatures = [
   UseChartZAxisSignature,
@@ -35,6 +36,7 @@ export type HeatmapPremiumPluginSignatures = [
   UseChartProZoomSignature,
   UseChartItemClickSignature<'heatmap'>,
   UseChartKeyboardNavigationSignature,
+  UseChartWebGLSignature,
 ];
 
 export const HEATMAP_PREMIUM_PLUGINS = [
@@ -48,4 +50,5 @@ export const HEATMAP_PREMIUM_PLUGINS = [
   useChartProZoom,
   useChartItemClick,
   useChartKeyboardNavigation,
+  useChartWebGL,
 ] as ConvertSignaturesIntoPlugins<HeatmapPremiumPluginSignatures>;

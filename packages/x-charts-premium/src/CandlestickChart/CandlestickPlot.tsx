@@ -5,43 +5,52 @@ import { useXScale, useYScale } from '@mui/x-charts/hooks';
 import { type DefaultizedOHLCSeriesType } from '../models';
 import { useOHLCSeriesContext } from '../hooks/useOHLCSeries';
 import { useCandlestickPlotData } from './useCandlestickPlotData';
-import { useWebGLResizeObserver } from '../utils/webgl/useWebGLResizeObserver';
-import { useWebGLContext } from '../ChartsWebGLLayer/ChartsWebGLLayer';
+import { useWebGLLayer } from '../internals/useWebGLLayer';
 import { checkCandlestickScaleErrors } from './checkCandlestickScaleErrors';
 import { CandlestickWebGLProgram } from './CandlestickWebGLProgram';
 
-export interface CandlestickPlotProps {}
+export interface CandlestickPlotProps { }
 
 export function CandlestickPlot() {
   return <CandlestickWebGLPlot />;
 }
 
 function CandlestickWebGLPlot() {
-  const gl = useWebGLContext();
+  const layer = useWebGLLayer();
   const series = useOHLCSeriesContext();
 
   const seriesToDisplay = series?.series[series.seriesOrder[0]];
   const isHidden = !seriesToDisplay || seriesToDisplay.hidden;
 
   React.useEffect(() => {
-    if (gl && isHidden) {
-      gl.clearColor(0, 0, 0, 0);
-      gl.clear(gl.COLOR_BUFFER_BIT);
+    if (layer && isHidden) {
+      layer.webGLRequestRender();
     }
-  }, [gl, isHidden]);
+  }, [layer, isHidden]);
 
-  if (!gl || isHidden) {
+  if (!layer || isHidden) {
     return null;
   }
 
-  return <CandlestickWebGLPlotImpl gl={gl} series={seriesToDisplay} />;
+  return (
+    <CandlestickWebGLPlotImpl
+      gl={layer.gl}
+      webGLRegisterDraw={layer.webGLRegisterDraw}
+      webGLRequestRender={layer.webGLRequestRender}
+      series={seriesToDisplay}
+    />
+  );
 }
 
 function CandlestickWebGLPlotImpl({
   gl,
+  webGLRegisterDraw,
+  webGLRequestRender,
   series,
 }: {
   gl: WebGL2RenderingContext;
+  webGLRegisterDraw: (drawRef: React.RefObject<(() => void) | null>) => () => void;
+  webGLRequestRender: () => void;
   series: DefaultizedOHLCSeriesType;
 }) {
   const drawingArea = useDrawingArea();
@@ -51,7 +60,18 @@ function CandlestickWebGLPlotImpl({
 
   const [program, setProgram] = React.useState<CandlestickWebGLProgram | null>(null);
   const dataLength = series.data.length;
-  const renderScheduledRef = React.useRef<boolean>(false);
+
+  const drawRef = React.useRef<(() => void) | null>(null);
+
+  React.useEffect(() => {
+    drawRef.current = () => {
+      program?.render(dataLength);
+    };
+  }, [program, dataLength]);
+
+  React.useEffect(() => {
+    return webGLRegisterDraw(drawRef);
+  }, [webGLRegisterDraw]);
 
   React.useEffect(() => {
     const prog = new CandlestickWebGLProgram(gl);
@@ -62,44 +82,25 @@ function CandlestickWebGLPlotImpl({
     };
   }, [gl]);
 
-  const render = React.useCallback(() => {
-    renderScheduledRef.current = false;
-
-    program?.render(dataLength);
-  }, [program, dataLength]);
-
-  const scheduleRender = React.useCallback(() => {
-    renderScheduledRef.current = true;
-  }, []);
-
-  // On resize render directly to avoid a frame where the canvas is blank
-  useWebGLResizeObserver(render);
-
   React.useEffect(() => {
     program?.setResolution(drawingArea.width, drawingArea.height);
 
-    scheduleRender();
-  }, [drawingArea.height, drawingArea.width, gl, scheduleRender, program]);
+    webGLRequestRender();
+  }, [drawingArea.height, drawingArea.width, gl, webGLRequestRender, program]);
 
   const candleWidth = xScale.bandwidth();
   React.useEffect(() => {
     program?.setCandleWidth(candleWidth);
 
-    scheduleRender();
-  }, [candleWidth, gl, program, scheduleRender]);
+    webGLRequestRender();
+  }, [candleWidth, gl, program, webGLRequestRender]);
 
   const plotData = useCandlestickPlotData(drawingArea, series, xScale, yScale);
   React.useEffect(() => {
     program?.plot(plotData);
 
-    scheduleRender();
-  }, [gl, plotData, program, scheduleRender]);
-
-  React.useEffect(() => {
-    if (renderScheduledRef.current) {
-      render();
-    }
-  });
+    webGLRequestRender();
+  }, [gl, plotData, program, webGLRequestRender]);
 
   return null;
 }

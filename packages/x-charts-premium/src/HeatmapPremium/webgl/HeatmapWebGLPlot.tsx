@@ -3,14 +3,13 @@ import * as React from 'react';
 import { useDrawingArea, useXScale, useYScale } from '@mui/x-charts/hooks';
 import useEventCallback from '@mui/utils/useEventCallback';
 import { type DefaultizedHeatmapSeriesType } from '@mui/x-charts-pro/models';
-import { useWebGLContext } from '../../ChartsWebGLLayer/ChartsWebGLLayer';
+import { useWebGLLayer } from '../../internals/useWebGLLayer';
 import { useHeatmapSeriesContext } from '../../hooks';
 import {
   heatmapFragmentShaderSourceNoBorderRadius,
   heatmapFragmentShaderSourceWithBorderRadius,
   heatmapVertexShaderSource,
 } from './shaders';
-import { useWebGLResizeObserver } from '../../utils/webgl/useWebGLResizeObserver';
 import {
   attachShader,
   bindQuadBuffer,
@@ -25,24 +24,34 @@ export function HeatmapWebGLPlot({
 }: {
   borderRadius?: number;
 }): React.JSX.Element | null {
-  const gl = useWebGLContext();
+  const layer = useWebGLLayer();
   const series = useHeatmapSeriesContext();
 
   const seriesToDisplay = series?.series[series.seriesOrder[0]];
 
-  if (!gl || !seriesToDisplay) {
+  if (!layer || !seriesToDisplay) {
     return null;
   }
 
-  return <HeatmapWebGLPlotImpl gl={gl} borderRadius={borderRadius ?? 0} series={seriesToDisplay} />;
+  return (
+    <HeatmapWebGLPlotImpl
+      gl={layer.gl}
+      webGLRegisterDraw={layer.webGLRegisterDraw}
+      webGLRequestRender={layer.webGLRequestRender}
+      borderRadius={borderRadius ?? 0}
+      series={seriesToDisplay}
+    />
+  );
 }
 
 function HeatmapWebGLPlotImpl(props: {
   gl: WebGL2RenderingContext;
+  webGLRegisterDraw: (drawRef: React.RefObject<(() => void) | null>) => () => void;
+  webGLRequestRender: () => void;
   borderRadius: number;
   series: DefaultizedHeatmapSeriesType;
 }) {
-  const { gl, borderRadius, series } = props;
+  const { gl, webGLRegisterDraw, webGLRequestRender, borderRadius, series } = props;
 
   const drawingArea = useDrawingArea();
   const xScale = useXScale<'band'>();
@@ -58,24 +67,18 @@ function HeatmapWebGLPlotImpl(props: {
   });
   const [quadBuffer] = React.useState(() => uploadQuadBuffer(gl));
   const dataLength = series.data.length;
-  const renderScheduledRef = React.useRef<boolean>(false);
 
-  const render = React.useCallback(() => {
-    renderScheduledRef.current = false;
+  const drawRef = React.useRef<(() => void) | null>(null);
 
-    // Clear and draw
-    gl.clearColor(0, 0, 0, 0.0);
-    gl.clear(gl.COLOR_BUFFER_BIT);
+  React.useEffect(() => {
+    drawRef.current = () => {
+      gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, dataLength);
+    };
+  }, [gl, dataLength]);
 
-    gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, dataLength);
-  }, [dataLength, gl]);
-
-  const scheduleRender = React.useCallback(() => {
-    renderScheduledRef.current = true;
-  }, []);
-
-  // On resize render directly to avoid a frame where the canvas is blank
-  useWebGLResizeObserver(render);
+  React.useEffect(() => {
+    return webGLRegisterDraw(drawRef);
+  }, [webGLRegisterDraw]);
 
   React.useEffect(() => {
     /* Enable blending for transparency
@@ -194,11 +197,11 @@ function HeatmapWebGLPlotImpl(props: {
       setupBorderRadiusUniform();
     }
 
-    scheduleRender();
+    webGLRequestRender();
   }, [
     gl,
     program,
-    scheduleRender,
+    webGLRequestRender,
     seriesBorderRadius,
     setupBorderRadiusUniform,
     // We use the event callback versions here because we only want this effect to trigger when the border radius changes
@@ -209,24 +212,18 @@ function HeatmapWebGLPlotImpl(props: {
 
   React.useEffect(() => {
     setupResolutionUniform();
-    scheduleRender();
-  }, [setupResolutionUniform, scheduleRender]);
+    webGLRequestRender();
+  }, [setupResolutionUniform, webGLRequestRender]);
 
   React.useEffect(() => {
     setupRectDimensionsUniform();
-    scheduleRender();
-  }, [setupRectDimensionsUniform, scheduleRender]);
+    webGLRequestRender();
+  }, [setupRectDimensionsUniform, webGLRequestRender]);
 
   React.useEffect(() => {
     setupAttributes();
-    scheduleRender();
-  }, [scheduleRender, setupAttributes]);
-
-  React.useEffect(() => {
-    if (renderScheduledRef.current) {
-      render();
-    }
-  });
+    webGLRequestRender();
+  }, [webGLRequestRender, setupAttributes]);
 
   return null;
 }

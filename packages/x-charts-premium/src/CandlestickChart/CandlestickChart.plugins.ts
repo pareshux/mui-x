@@ -17,6 +17,7 @@ import {
   useChartProZoom,
   type UseChartProZoomSignature,
 } from '@mui/x-charts-pro/plugins';
+import { useChartWebGL, type UseChartWebGLSignature } from '../internals/plugins/useChartWebGL';
 
 export type CandlestickChartPluginSignatures = [
   UseChartTooltipSignature<'ohlc'>,
@@ -26,6 +27,7 @@ export type CandlestickChartPluginSignatures = [
   UseChartProZoomSignature,
   UseChartVisibilityManagerSignature<'ohlc'>,
   UseChartProExportSignature,
+  UseChartWebGLSignature,
 ];
 
 export const CANDLESTICK_CHART_PLUGINS: ConvertSignaturesIntoPlugins<CandlestickChartPluginSignatures> =
@@ -37,4 +39,5 @@ export const CANDLESTICK_CHART_PLUGINS: ConvertSignaturesIntoPlugins<Candlestick
     useChartProZoom,
     useChartVisibilityManager,
     useChartProExport,
+    useChartWebGL,
   ];

@@ -1,25 +1,59 @@
 'use client';
 import * as React from 'react';
 import useForkRef from '@mui/utils/useForkRef';
-import { selectorChartSvgHeight, selectorChartSvgWidth, useStore } from '@mui/x-charts/internals';
+import {
+  selectorChartSvgHeight,
+  selectorChartSvgWidth,
+  useStore,
+  useChartsContext,
+} from '@mui/x-charts/internals';
 import { useDrawingArea, useChartRootRef } from '@mui/x-charts/hooks';
-
-const ChartsWebGLContext = React.createContext<WebGL2RenderingContext | null>(null);
-
-export function useWebGLContext(): WebGL2RenderingContext | null {
-  return React.useContext(ChartsWebGLContext);
-}
+import { useWebGLResizeObserver } from '../utils/webgl/useWebGLResizeObserver';
+import {
+  selectorWebGLRenderTickOptional,
+  type UseChartWebGLSignature,
+} from '../internals/plugins/useChartWebGL';
+import { WebGLOrderContext } from '../internals/WebGLOrderContext';
 
 export const ChartsWebGLLayer = React.forwardRef<
   HTMLCanvasElement,
   React.PropsWithChildren<React.ComponentProps<'canvas'>>
->(function WebGLProvider({ children, ...props }, ref) {
+>(function ChartsWebGLLayer({ children, ...props }, ref) {
   const canvasRef = React.useRef<HTMLCanvasElement>(null);
-  const [context, setContext] = React.useState<WebGL2RenderingContext | null>(null);
   const handleRef = useForkRef(canvasRef, ref);
   const chartRoot = useChartRootRef().current;
   const drawingArea = useDrawingArea();
   const [, rerender] = React.useReducer((s) => s + 1, 0);
+  const { store, instance } = useChartsContext<[], [UseChartWebGLSignature]>();
+
+  const renderTick = store.use(selectorWebGLRenderTickOptional);
+
+  const glContext = instance.webGLContextRef?.current ?? null;
+  const drawEntriesRef = instance.webGLDrawEntriesRef;
+
+  const flushRender = React.useCallback(() => {
+    const gl = glContext;
+    const entries = drawEntriesRef?.current;
+    if (!gl || !entries) {
+      return;
+    }
+    gl.clearColor(0, 0, 0, 0.0);
+    gl.clear(gl.COLOR_BUFFER_BIT);
+    // Sort by order so z-order matches children's position in ChartsWebGLLayer,
+    // stable across remount.
+    const sorted = [...entries].sort((a, b) => a.order - b.order);
+    for (const { drawRef } of sorted) {
+      drawRef.current?.();
+    }
+  }, [glContext, drawEntriesRef]);
+
+  // Centralized resize handling — render all plots on canvas resize
+  useWebGLResizeObserver(glContext, flushRender);
+
+  // Flush scheduled renders when renderTick changes
+  React.useEffect(() => {
+    flushRender();
+  }, [renderTick, flushRender]);
 
   React.useEffect(() => {
     /* The chart root isn't available on first render because the ref is only set after mounting the root component. */
@@ -31,7 +65,7 @@ export const ChartsWebGLLayer = React.forwardRef<
   React.useEffect(() => {
     const canvas = canvasRef.current;
 
-    if (!canvas) {
+    if (!canvas || !instance.webGLSetContext) {
       return undefined;
     }
 
@@ -39,7 +73,7 @@ export const ChartsWebGLLayer = React.forwardRef<
       // Must prevent default otherwise the context won't be marked as restorable
       // https://registry.khronos.org/webgl/extensions/WEBGL_lose_context/
       event.preventDefault();
-      setContext(null);
+      instance.webGLSetContext!(null);
     };
     const initializeContext = () => {
       const ctx = canvas.getContext('webgl2', {
@@ -53,7 +87,7 @@ export const ChartsWebGLLayer = React.forwardRef<
         return;
       }
 
-      setContext(ctx);
+      instance.webGLSetContext!(ctx);
     };
 
     canvas.addEventListener('webglcontextlost', handleContextLost);
@@ -65,15 +99,16 @@ export const ChartsWebGLLayer = React.forwardRef<
     return () => {
       canvas.removeEventListener('webglcontextlost', handleContextLost);
       canvas.removeEventListener('webglcontextrestored', initializeContext);
+      instance.webGLSetContext!(null);
     };
-  }, [chartRoot]);
+  }, [chartRoot, instance]);
 
   if (!chartRoot) {
     return null;
   }
 
   return (
-    <ChartsWebGLContext.Provider value={context}>
+    <React.Fragment>
       <CanvasPositioner aria-hidden="true">
         <canvas
           ref={handleRef}
@@ -87,8 +122,15 @@ export const ChartsWebGLLayer = React.forwardRef<
           }}
         />
       </CanvasPositioner>
-      {children}
-    </ChartsWebGLContext.Provider>
+      {React.Children.map(children, (child, index) => {
+        if (!React.isValidElement(child)) {
+          return child;
+        }
+        return (
+          <WebGLOrderContext.Provider value={index}>{child}</WebGLOrderContext.Provider>
+        );
+      })}
+    </React.Fragment>
   );
 });
 
