@@ -15,6 +15,7 @@ export default function ChartsToolbarRangeButtons() {
       ]}
       height={300}
       showToolbar
+      initialRangeKey="5Y"
       slotProps={{
         toolbar: {
           rangeButtons: [

@@ -86,7 +86,8 @@ const ScatterChartPro = React.forwardRef(function ScatterChartPro(
   ref: React.Ref<HTMLDivElement>,
 ) {
   const props = useThemeProps({ props: inProps, name: 'MuiScatterChartPro' });
-  const { initialZoom, zoomData, onZoomChange, apiRef, showToolbar, ...other } = props;
+  const { initialZoom, initialRangeKey, zoomData, onZoomChange, apiRef, showToolbar, ...other } =
+    props;
   const {
     chartsWrapperProps,
     chartsContainerProps,
@@ -104,9 +105,11 @@ const ScatterChartPro = React.forwardRef(function ScatterChartPro(
   >({
     ...chartsContainerProps,
     initialZoom,
+    initialRangeKey,
     zoomData,
     onZoomChange,
     apiRef,
+    rangeButtons: props.slotProps?.toolbar?.rangeButtons,
     plugins: SCATTER_CHART_PRO_PLUGINS,
   });
 
@@ -332,6 +335,12 @@ ScatterChartPro.propTypes = {
     ]).isRequired,
   ),
   /**
+   * The label of the range button that corresponds to the initial zoom state.
+   * When set together with `rangeButtons`, automatically computes `initialZoom` from the matching button.
+   * Also pre-selects that button in the toolbar on mount.
+   */
+  initialRangeKey: PropTypes.string,
+  /**
    * The list of zoom data related to each axis.
    * Used to initialize the zoom in a specific configuration without controlling it.
    */
@@ -410,6 +419,33 @@ ScatterChartPro.propTypes = {
    * @param {ZoomData[]} zoomData Updated zoom data.
    */
   onZoomChange: PropTypes.func,
+  /**
+   * Configuration for range buttons.
+   * Used together with `initialRangeKey` to compute the initial zoom state automatically.
+   */
+  rangeButtons: PropTypes.arrayOf(
+    PropTypes.shape({
+      label: PropTypes.string.isRequired,
+      value: PropTypes.oneOfType([
+        PropTypes.arrayOf(PropTypes.instanceOf(Date).isRequired),
+        PropTypes.func,
+        PropTypes.shape({
+          step: PropTypes.number,
+          unit: PropTypes.oneOf([
+            'day',
+            'hour',
+            'microsecond',
+            'millisecond',
+            'minute',
+            'month',
+            'second',
+            'week',
+            'year',
+          ]).isRequired,
+        }),
+      ]),
+    }),
+  ),
   /**
    * The type of renderer to use for the scatter plot.
    * - `svg-single`: Renders every scatter item in a `<circle />` element.

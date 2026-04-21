@@ -27,9 +27,11 @@ export const useChartsContainerProProps = <
 ): UseChartsContainerProPropsReturnValue<SeriesType, TSignatures> => {
   const {
     initialZoom,
+    initialRangeKey,
     zoomData,
     onZoomChange,
     zoomInteractionConfig,
+    rangeButtons,
     plugins,
     apiRef,
     ...baseProps
@@ -41,9 +43,11 @@ export const useChartsContainerProProps = <
   const chartsDataProviderProProps = {
     ...chartsDataProviderProps,
     initialZoom,
+    initialRangeKey,
     zoomData,
     onZoomChange,
     zoomInteractionConfig,
+    rangeButtons,
     apiRef,
     plugins: plugins ?? DEFAULT_PLUGINS,
   } as unknown as ChartsDataProviderProProps<SeriesType, TSignatures>;
