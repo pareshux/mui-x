@@ -598,6 +598,46 @@ describe('<DataGrid /> - Layout & warnings', () => {
         });
       });
 
+      it('should clamp scroll left when a resized column makes the row narrower', async () => {
+        const rows = [{ id: 1, brand: 'Nike', category: 'Shoes' }];
+        const columns = [
+          { field: 'brand', width: 200 },
+          { field: 'category', width: 200 },
+          { field: 'price', width: 200 },
+        ];
+
+        let apiRef!: RefObject<GridApi | null>;
+        function TestCase() {
+          apiRef = useGridApiRef();
+          return (
+            <div style={{ width: 500, height: 300 }}>
+              <DataGrid apiRef={apiRef} rows={rows} columns={columns} />
+            </div>
+          );
+        }
+
+        render(<TestCase />);
+
+        const virtualScroller = grid('virtualScroller')!;
+        let scrollLeft = 100;
+        Object.defineProperty(virtualScroller, 'scrollLeft', {
+          configurable: true,
+          get: () => scrollLeft,
+          set: (value) => {
+            scrollLeft = value;
+          },
+        });
+
+        act(() => apiRef.current!.setColumnWidth('brand', 100));
+
+        await waitFor(() => {
+          const dimensions = apiRef.current!.getRootDimensions();
+          expect(virtualScroller.scrollLeft).to.equal(
+            Math.max(0, dimensions.rowWidth - dimensions.viewportOuterSize.width),
+          );
+        });
+      });
+
       it('should be rerender invariant', () => {
         function Test() {
           const columns = [{ field: 'id', headerName: 'ID', flex: 1 }];
