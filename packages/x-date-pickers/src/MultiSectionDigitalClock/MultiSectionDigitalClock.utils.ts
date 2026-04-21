@@ -47,9 +47,22 @@ export const getHourSectionOptions = ({
     return isSelected(hour, adapter.getHours(valueOrReferenceDate));
   };
 
+  // Use a fixed DST-free reference day for generating the hour labels so that
+  // `adapter.setHours(reference, N)` is guaranteed to return a date whose local
+  // hour equals `N`. When the adapter's `now` falls on a DST spring-forward day,
+  // setting the hour to a non-existent local value (e.g. 2 AM on 2026-03-08 in
+  // `America/Los_Angeles`) rolls the result forward, which in turn produces a
+  // duplicate label and drops one entry from the column. January 15 is guaranteed
+  // to not be a DST transition day in any timezone.
+  // See https://github.com/mui/mui-x/issues/21669.
+  const labelReferenceDate = adapter.setDate(adapter.setMonth(adapter.startOfDay(now), 0), 15);
+
   const endHour = ampm ? 11 : 23;
   for (let hour = 0; hour <= endHour; hour += timeStep) {
-    let label = adapter.format(adapter.setHours(now, hour), ampm ? 'hours12h' : 'hours24h');
+    let label = adapter.format(
+      adapter.setHours(labelReferenceDate, hour),
+      ampm ? 'hours12h' : 'hours24h',
+    );
     const ariaLabel = resolveAriaLabel(parseInt(label, 10).toString());
 
     label = adapter.formatNumber(label);
