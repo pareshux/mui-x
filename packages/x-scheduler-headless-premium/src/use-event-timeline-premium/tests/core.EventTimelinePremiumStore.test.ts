@@ -39,8 +39,8 @@ describe('Core - EventTimelinePremiumStore', () => {
         resourceIdList: [],
         resourceModelStructure: undefined,
         showCurrentTimeIndicator: true,
-        view: 'time',
-        views: ['time', 'days', 'weeks', 'months', 'years'],
+        preset: 'dayAndHour',
+        presets: ['dayAndHour', 'day', 'dayAndWeek', 'monthAndYear', 'year'],
         visibleDate: adapter.startOfDay(adapter.now('default')),
         visibleResources: {},
         isLoading: false,
@@ -48,6 +48,29 @@ describe('Core - EventTimelinePremiumStore', () => {
       };
 
       expect(store.state).to.deep.equal(expectedState);
+    });
+
+    it('should sort the presets array into the canonical zoom order regardless of input order', () => {
+      const store = new EventTimelinePremiumStore(
+        { ...DEFAULT_PARAMS, presets: ['year', 'dayAndHour', 'monthAndYear'] },
+        adapter,
+      );
+
+      expect(store.state.presets).to.deep.equal(['dayAndHour', 'monthAndYear', 'year']);
+    });
+
+    it('should re-sort the presets array when parameters update', () => {
+      const store = new EventTimelinePremiumStore(
+        { ...DEFAULT_PARAMS, presets: ['dayAndHour', 'day'] },
+        adapter,
+      );
+
+      store.updateStateFromParameters(
+        { ...DEFAULT_PARAMS, presets: ['year', 'day', 'dayAndHour'] },
+        adapter,
+      );
+
+      expect(store.state.presets).to.deep.equal(['dayAndHour', 'day', 'year']);
     });
   });
 });
